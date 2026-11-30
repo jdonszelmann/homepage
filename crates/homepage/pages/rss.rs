@@ -1,5 +1,6 @@
 use axum::{extract::State, response::IntoResponse};
 use eyre::Context;
+use reqwest::{StatusCode, header};
 use rss::{Channel, ChannelBuilder, GuidBuilder, ItemBuilder};
 use time::format_description::well_known::Rfc2822;
 
@@ -51,5 +52,9 @@ pub async fn rss_xml(
 ) -> Result<impl IntoResponse, RequestError> {
     let channel = generate_channel(&state.args.base_url)?;
 
-    Ok(channel.to_string())
+    Ok((
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "application/rss+xml")],
+        channel.to_string(),
+    ))
 }
